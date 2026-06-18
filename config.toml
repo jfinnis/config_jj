@@ -1,0 +1,48 @@
+#:schema https://jj-vcs.github.io/jj/latest/config-schema.json
+
+[ui]
+editor = 'nvim'
+paginate = 'never'
+default-command = 'st'
+diff-formatter = ':git'
+graph.style = 'square'
+# diff-editor = 'vimdiff' # used by `split` and `squash -i`
+
+# FileMerge - built-in macOS merge tool with xcode-like visuals
+merge-editor = "filemerge"
+
+[merge-tools.filemerge]
+program = "open"
+edit-args = ["-a", "FileMerge", "-n", "-W", "--args",
+             "-left", "$left", "-right", "$right",
+             "-merge", "$output"]
+merge-args = ["-a", "FileMerge", "-n", "-W", "--args",
+              "-left", "$left", "-right", "$right",
+              "-ancestor", "$base", "-merge", "$output",]
+
+[user]
+name = 'jfinnis'
+email = 'joshfinnis@gmail.com'
+
+[[--scope]]
+--when.repositories = ['~/Documents/dev/']
+[--scope.user]
+name = 'Josh Finnis'
+email = 'josh.finnis@bunchball.com'
+
+[revset-aliases]
+'closest_pushable(to)' = 'heads(::to & mutable() & ~description(exact:"") & (~empty() | merges()))'
+
+[aliases]
+init = ["util", "exec", "--", "bash", "-c", """
+jj git init --colocate
+# only track origin branches, not upstream or others
+jj bookmark track 'glob:*@origin'
+"""]
+tug = ['bookmark', 'move', '--from', 'heads(::@ & bookmarks())', '--to', 'closest_pushable(@)']
+
+[template-aliases]
+'format_short_id(id)' = 'id.shortest(4)'
+
+[git]
+private-commits = "description(glob:'local:*')"

@@ -74,6 +74,15 @@ tug = ['bookmark', 'move', '--from', 'heads(::@ & bookmarks())', '--to', 'closes
 
 [template-aliases]
 'format_short_id(id)' = 'id.shortest(4)'
+'format_short_signature(signature)' = 'signature.name()'
+### relative time within a week, pretty full format after
+'format_timestamp(ts)' = '''
+if(
+  ts.after("1 week ago"),
+  ts.ago(),
+  ts.format("%b %d, %Y %H:%M")
+)
+'''
 
 [git]
 private-commits = "description(glob:'local:*')"

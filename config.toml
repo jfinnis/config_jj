@@ -3,14 +3,34 @@
 [ui]
 editor = 'nvim'
 paginate = 'never'
-default-command = 'st'
 diff-formatter = ':git'
 graph.style = 'square'
-# diff-editor = 'vimdiff' # used by `split` and `squash -i`
+diff-editor = 'gitpatch' # used by `jj split` and `jj squash -i`
+merge-editor = "filemerge" # used by `jj resolve`
+default-command = "log"
+
+[colors]
+'working_copy author' = 'bright green'
+
+# `git add -p` equivalent
+[merge-tools.gitpatch]
+program = "sh"
+edit-args = ["-c", '''
+    set -eu
+    rm -f "$right/JJ-INSTRUCTIONS"
+    git -C "$left" init -q
+    git -C "$left" add -A
+    git -C "$left" commit -q -m baseline --allow-empty
+    mv "$left/.git" "$right"
+    git -C "$right" add --intent-to-add --ignore-removal .
+    git -C "$right" add -p
+    git -C "$right" diff-index --quiet --cached HEAD && { echo "No changes done, aborting split."; exit 1; }
+    git -C "$right" commit -q -m split
+    git -C "$right" reset -q --hard
+''',
+]
 
 # FileMerge - built-in macOS merge tool with xcode-like visuals
-merge-editor = "filemerge"
-
 [merge-tools.filemerge]
 program = "open"
 edit-args = ["-a", "FileMerge", "-n", "-W", "--args",

@@ -12,6 +12,10 @@ default-command = "log"
 [colors]
 'working_copy author' = 'bright green'
 
+# different color for immutable change ids
+'normal change_id' = { bold = true, fg = 'magenta' }
+'immutable change_id' = { bold = false, fg = 'bright cyan' }
+
 # `git add -p` equivalent
 [merge-tools.gitpatch]
 program = "sh"
@@ -61,6 +65,8 @@ jj git init --colocate
 # only track origin branches, not upstream or others
 jj bookmark track 'glob:*@origin'
 """]
+# new trunk
+nt = ['new', 'trunk()']
 
 # stack - insert given revset as new branch under a megamerge
 stack = ['rebase', '--after', 'trunk()', '--before', 'closest_merge(@)', '--revision', ]

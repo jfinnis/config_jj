@@ -68,6 +68,7 @@ jj bookmark track 'glob:*@origin'
 # new trunk
 n = ['new', 'trunk()']
 
+# --- Mega merge aliases ---
 # stack - insert given revset as new branch under a megamerge
 stack = ['rebase', '--after', 'trunk()', '--before', 'closest_merge(@)', '--revision', ]
 # stage - like stack but takes all changes after megamerge
@@ -75,8 +76,15 @@ stage = ['stack', 'closest_merge(@)+:: ~ empty()']
 # restack - put all branches in megamerge approach on top of new trunk (except other peoples')
 restack = ['rebase', '--onto', 'trunk()', '--source', 'roots(trunk()..) & mutable()', '--simplify-parents']
 
+# --- Tug bookmark and push ---
 # tug - move bookmark to most recent change that can be pushed
 tug = ['bookmark', 'move', '--from', 'heads(::@ & bookmarks())', '--to', 'closest_pushable(@)']
+# tugp - tug, then push the revision the bookmark was moved to
+tugp = ["util", "exec", "--", "bash", "-c", """
+set -euo pipefail
+jj tug
+jj git push -r 'closest_pushable(@)'
+""", ""]
 
 [template-aliases]
 'format_short_id(id)' = 'id.shortest(4)'

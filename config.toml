@@ -66,7 +66,7 @@ jj git init --colocate
 jj bookmark track 'glob:*@origin'
 """]
 # new trunk
-nt = ['new', 'trunk()']
+n = ['new', 'trunk()']
 
 # stack - insert given revset as new branch under a megamerge
 stack = ['rebase', '--after', 'trunk()', '--before', 'closest_merge(@)', '--revision', ]

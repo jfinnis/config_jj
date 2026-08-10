@@ -54,6 +54,9 @@ email = 'joshfinnis@gmail.com'
 name = 'Josh Finnis'
 email = 'josh.finnis@bunchball.com'
 
+[revsets]
+bookmark-advance-to = "closest_pushable(@)"
+
 [revset-aliases]
 'closest_pushable(to)' = 'heads(::to & mutable() & ~description(exact:"") & (~empty() | merges()))'
 # closest merge commit ancestor of "to"
@@ -76,13 +79,10 @@ stage = ['stack', 'closest_merge(@)+:: ~ empty()']
 # restack - put all branches in megamerge approach on top of new trunk (except other peoples')
 restack = ['rebase', '--onto', 'trunk()', '--source', 'roots(trunk()..) & mutable()', '--simplify-parents']
 
-# --- Tug bookmark and push ---
-# tug - move bookmark to most recent change that can be pushed
-tug = ['bookmark', 'move', '--from', 'heads(::@ & bookmarks())', '--to', 'closest_pushable(@)']
-# tugp - tug, then push the revision the bookmark was moved to
-tugp = ["util", "exec", "--", "bash", "-c", """
+# bp - bookmark advance & push
+bp = ["util", "exec", "--", "bash", "-c", """
 set -euo pipefail
-jj tug
+jj bookmark advance
 jj git push -r 'closest_pushable(@)'
 """, ""]
 
